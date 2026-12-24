@@ -1,24 +1,33 @@
-# Twogether™ App
+# Twogether App
 
-**Twogether™** helps couples connect through daily interactive activities. Features include:
-- Multimodal activities: Trivia, Pictionary, Charades, Music Duet.
-- Turn-based flow.
-- Keepsake journal with media (images, audio, video).
-- Gamification: Points, streaks, badges.
-- Customizable: Themes, reminders, settings.
+Twogether is an Expo and React Native prototype for shared couple activities, keepsakes, rewards, and a relationship journey.
 
-## Setup
+## Run the app
 
-1. Clone repo:
-git clone git@github.com:your-org/twogether-app.git
-cd twogether-app
-2. Frontend:
+```sh
 npm install
 npm start
-3. Backend:
-cd backend
-npm install
-npm run dev
-4. Tests:
+```
+
+The repository does not include the API server. Signup and login need an API that implements `/auth/signup` and `/auth/login`, and the activity and session screens expect `/activity/today` and `/sessions` endpoints. Set its reachable base URL before starting Expo:
+
+```sh
+EXPO_PUBLIC_API_URL=http://YOUR_DEVELOPMENT_HOST:4000 npm start
+```
+
+Use a host address reachable from the device or simulator. `localhost` points to the device itself on a physical phone. Do not commit production credentials or tokens.
+
+## Checks
+
+```sh
+npm run lint
 npm test
-npm run detox:build:ios && npm run detox:test:ios
+```
+
+The Detox scripts in `package.json` require their matching iOS simulator or Android emulator and native build tools.
+
+## Current boundaries
+
+- Couple details, the active session, and local session history are stored on device with AsyncStorage.
+- Authentication and server-backed activities depend on the separately hosted API.
+- Pictionary, charades, music, notification, and rewards screens are prototype surfaces; the API does not live in this repository.

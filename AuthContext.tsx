@@ -1,13 +1,17 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-const API_URL = 'http://10.0.0.34:4000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') ?? '';
+const apiUrl = () => {
+  if (!API_URL) throw new Error('Set EXPO_PUBLIC_API_URL to the address of the Twogether API.');
+  return API_URL;
+};
 interface PartnerPayload { name: string; avatarUrl?: string }
 interface AuthContextType {
 token: string | null;
 coupleId: string | null;
 isLoading: boolean;
-signup: (email: string, password: string, partnerA: PartnerPayload, partnerB: PartnerPayload) => Promise<void>;
+signup: (email: string, password: string, partnerA: PartnerPayload, partnerB: PartnerPayload) => Promise<string>;
 login: (email: string, password: string) => Promise<void>;
 logout: () => Promise<void>;
 }
@@ -24,7 +28,7 @@ useEffect(() => {
      if (storedToken && storedId) {
        setToken(storedToken);
        setCoupleId(storedId);
-       axios.defaults.baseURL = API_URL;
+       if (API_URL) axios.defaults.baseURL = API_URL;
        axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
      }
    } catch (e) {
@@ -35,8 +39,8 @@ useEffect(() => {
  };
  loadAuth();
 }, []);
-const signup = async (email: string, password: string, partnerA: PartnerPayload, partnerB: PartnerPayload) => {
- const resp = await axios.post(`${API_URL}/auth/signup`, { email, password, partnerA, partnerB });
+const signup = async (email: string, password: string, partnerA: PartnerPayload, partnerB: PartnerPayload): Promise<string> => {
+ const resp = await axios.post(`${apiUrl()}/auth/signup`, { email, password, partnerA, partnerB });
  const { token: jwt, coupleId: id } = resp.data;
  await AsyncStorage.setItem('token', jwt);
  await AsyncStorage.setItem('coupleId', id);
@@ -44,9 +48,10 @@ const signup = async (email: string, password: string, partnerA: PartnerPayload,
  axios.defaults.headers.common['Authorization'] = `Bearer ${jwt}`;
  setToken(jwt);
  setCoupleId(id);
+ return id;
 };
 const login = async (email: string, password: string) => {
- const resp = await axios.post(`${API_URL}/auth/login`, { email, password });
+ const resp = await axios.post(`${apiUrl()}/auth/login`, { email, password });
  const { token: jwt, coupleId: id } = resp.data;
  await AsyncStorage.setItem('token', jwt);
  await AsyncStorage.setItem('coupleId', id);

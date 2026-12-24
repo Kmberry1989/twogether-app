@@ -3,6 +3,12 @@ root: true,
 extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'prettier'],
 parser: '@typescript-eslint/parser',
 plugins: ['@typescript-eslint'],
-env: { es2021: true },
-rules: {}
+env: { es2021: true, node: true, jest: true },
+rules: {},
+overrides: [
+  {
+    files: ['jest.setup.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+],
 };

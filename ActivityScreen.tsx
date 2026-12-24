@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Button, ActivityIndicator, StyleSheet } from 'react-native';
 import axios from 'axios';
-import { useAuth } from './AuthContext';
 import { useGlobal } from './GlobalContext';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from './navigationTypes';
 
 interface ActivityPayload {
   question: string;
@@ -18,8 +19,7 @@ interface Activity {
   startingTurn: 'A' | 'B';
 }
 
-export default function ActivityScreen({ navigation }: any) {
-  const { token } = useAuth();
+export default function ActivityScreen({ navigation }: { navigation: StackNavigationProp<RootStackParamList, 'Activity'> }) {
   const { addSession } = useGlobal();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,9 +68,10 @@ export default function ActivityScreen({ navigation }: any) {
         turn: activity.startingTurn,
         response: option,
         mediaUrls: [],
-        timestamp: resp.data.timestamp,
+        timestamp: resp.data.timestamp ?? Date.now(),
+        data: {},
       });
-      navigation.navigate('Home');
+      navigation.navigate('Main');
     } catch (err) {
       console.error('Failed to submit session:', err);
     }
